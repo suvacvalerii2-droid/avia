@@ -161,7 +161,8 @@
         <pre class="code-container"><code id="code-block">Loading...</code></pre>
     </div>
 
-    <script>
+        <script>
+        // 1. Obiectul de date corectat și închis complet
         const fileData = {
             pubspec: {
                 title: "pubspec.yaml (Rădăcină proiect)",
@@ -177,62 +178,41 @@
             },
             theme: {
                 title: "lib/core/theme/app_theme.dart",
-                code: `import 'package:flutter/material.dart';\nimport 'package:google_fonts/google_fonts.dart';\nimport '../constants/app_colors.dart';\n\nclass AppTheme {\n  static ThemeData get lightTheme {\n    return ThemeData(\n      useMaterial3: true,\n      colorScheme: const ColorScheme.light(\n        primary: AppColors.primaryBlue,\n        background: AppColors.backgroundWhite,\n        surface: AppColors.lightGrey,\n        onPrimary: Colors.white,\n        onBackground: AppColors.textDark,\n      ),\n      textTheme: GoogleFonts.interTextTheme(ThemeData.light().textTheme),\n      appBarTheme: const AppBarTheme(\n        backgroundColor: AppColors.backgroundWhite,\n        elevation: 0,\n        iconTheme: IconThemeData(color: AppColors.textDark),\n      ),\n      cardTheme: CardTheme(\n        color: Colors.white,\n        elevation: 2,\n        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),\n      ),\n    );\n  }\n}`
-            },
-            validators: {
-                title: "lib/core/utils/validators.dart",
-                code: `class Validators {\n  static String? validateEmail(String? value) {\n    if (value == null || value.isEmpty) return 'Introduceți emailul.';\n    final regex = RegExp(r'^[^@]+@[^@]+\\.[^@]+');\n    if (!regex.hasMatch(value)) return 'Introduceți un email valid.';\n    return null;\n  }\n\n  static String? validatePassword(String? value) {\n    if (value == null || value.length < 6) return 'Parola trebuie să aibă minim 6 caractere.';\n    return null;\n  }\n\n  static String? validateAirport(String? value) {\n    if (value == null || value.isEmpty) return 'Campul este obligatoriu.';\n    if (value.length < 3) return 'Introduceți un cod valid (ex: RMO).';\n    return null;\n  }\n}`
-            },
-            user_model: {
-                title: "lib/models/user_model.dart",
-                code: `import 'package:cloud_firestore/cloud_firestore.dart';\n\nclass UserModel {\n  final String userId;\n  final String email;\n  final DateTime createdAt;\n  final bool isPremium;\n\n  UserModel({\n    required this.userId,\n    required this.email,\n    required this.createdAt,\n    this.isPremium = false,\n  });\n\n  Map<String, dynamic> toMap() {\n    return {\n      'userId': userId,\n      'email': email,\n      'createdAt': Timestamp.fromDate(createdAt),\n      'isPremium': isPremium,\n    };\n  }\n\n  factory UserModel.fromMap(Map<String, dynamic> map) {\n    return UserModel(\n      userId: map['userId'] ?? '',\n      email: map['email'] ?? '',\n      createdAt: (map['createdAt'] as Timestamp).toDate(),\n      isPremium: map['isPremium'] ?? false,\n    );\n  }\n}`
-            },
-            alert_model: {
-                title: "lib/models/alert_model.dart",
-                code: `import 'package:cloud_firestore/cloud_firestore.dart';\n\nclass AlertModel {\n  final String alertId;\n  final String userId;\n  final String originAirport;\n  final String destinationAirport;\n  final DateTime departureDate;\n  final DateTime? returnDate;\n  final double targetPrice;\n  final double lastKnownPrice;\n  final bool active;\n  final bool notified;\n  final DateTime createdAt;\n\n  AlertModel({\n    required this.alertId,\n    required this.userId,\n    required this.originAirport,\n    required this.destinationAirport,\n    required this.departureDate,\n    this.returnDate,\n    required this.targetPrice,\n    required this.lastKnownPrice,\n    required this.active,\n    required this.notified,\n    required this.createdAt,\n  });\n\n  Map<String, dynamic> toMap() {\n    return {\n      'alertId': alertId,\n      'userId': userId,\n      'originAirport': originAirport,\n      'destinationAirport': destinationAirport,\n      'departureDate': Timestamp.fromDate(departureDate),\n      'returnDate': returnDate != null ? Timestamp.fromDate(returnDate!) : null,\n      'targetPrice': targetPrice,\n      'lastKnownPrice': lastKnownPrice,\n      'active': active,\n      'notified': notified,\n      'createdAt': Timestamp.fromDate(createdAt),\n    };\n  }\n\n  factory AlertModel.fromMap(Map<String, dynamic> map) {\n    return AlertModel(\n      alertId: map['alertId'] ?? '',\n      userId: map['userId'] ?? '',\n      originAirport: map['originAirport'] ?? '',\n      destinationAirport: map['destinationAirport'] ?? '',\n      departureDate: (map['departureDate'] as Timestamp).toDate(),\n      returnDate: map['returnDate'] != null ? (map['returnDate'] as Timestamp).toDate() : null,\n      targetPrice: (map['targetPrice'] as num).toDouble(),\n      lastKnownPrice: (map['lastKnownPrice'] as num).toDouble(),\n      active: map['active'] ?? true,\n      notified: map['notified'] ?? false,\n      createdAt: (map['createdAt'] as Timestamp).toDate(),\n    );\n  }\n}`
-            },
-            auth_service: {
-                title: "lib/services/auth_service.dart",
-                code: `import 'package:firebase_auth/firebase_auth.dart';\nimport 'package:cloud_firestore/cloud_firestore.dart';\nimport '../models/user_model.dart';\n\nclass AuthService {\n  final FirebaseAuth _auth = FirebaseAuth.instance;\n  final FirebaseFirestore _db = FirebaseFirestore.instance;\n\n  Stream<User?> get userStream => _auth.authStateChanges();\n\n  Future<UserCredential> signUpWithEmailAndPassword(String email, String password) async {\n    try {\n      UserCredential credential = await _auth.createUserWithEmailAndPassword(email: email, password: password);\n      if(credential.user != null) {\n        UserModel newUser = UserModel(userId: credential.user!.uid, email: email, createdAt: DateTime.now());\n        await _db.collection('users').doc(credential.user!.uid).set(newUser.toMap());\n      }\n      return credential;\n    } catch (e) {\n      throw Exception(_handleAuthError(e.toString()));\n    }\n  }\n\n  Future<UserCredential> signInWithEmailAndPassword(String email, String password) async {\n    try {\n      return await _auth.signInWithEmailAndPassword(email: email, password: password);\n    } catch (e) {\n      throw Exception(_handleAuthError(e.toString()));\n    }\n  }\n\n  Future<void> sendPasswordResetEmail(String email) async {\n    try {\n      await _auth.sendPasswordResetEmail(email: email);\n    } catch (e) {\n      throw Exception(_handleAuthError(e.toString()));\n    }\n  }\n\n  Future<void> signOut() async { await _auth.signOut(); }\n\n  String _handleAuthError(String rawError) {\n    if (rawError.contains('user-not-found') || rawError.contains('invalid-credential')) return 'Date de autentificare incorecte.';\n    if (rawError.contains('email-already-in-use')) return 'Acest email este deja utilizat.';\n    return 'A apărut o eroare. Vă rugăm reîncercați.';\n  }\n}`
-            },
-            auth_vm: {
-                title: "lib/viewmodels/auth_viewmodel.dart",
-                code: `import 'package:flutter/material.dart';\nimport '../services/auth_service.dart';\n\nclass AuthViewModel extends ChangeNotifier {\n  final AuthService _authService = AuthService();\n  bool _isLoading = false;\n  String _errorMessage = '';\n\n  bool get isLoading => _isLoading;\n  String get errorMessage => _errorMessage;\n\n  Future<bool> login(String email, String password) async {\n    _isLoading = true; notifyListeners();\n    try {\n      await _authService.signInWithEmailAndPassword(email, password);\n      _errorMessage = ''; return true;\n    } catch (e) {\n      _errorMessage = e.toString().replaceAll("Exception: ", ""); return false;\n    } finally { _isLoading = false; notifyListeners(); }\n  }\n}`
-            },
-            view_login: {
-                title: "lib/views/auth/login_view.dart",
-                code: `import 'package:flutter/material.dart';\nimport 'package:provider/provider.dart';\nimport '../../viewmodels/auth_viewmodel.dart';\nimport '../../core/constants/app_colors.dart';\n\nclass LoginView extends StatelessWidget {\n  const LoginView({super.key});\n  @override\n  Widget build(BuildContext context) {\n    return Scaffold(body: Center(child: Text("Ecran Autentificare modern complet configurat în fișier")));\n  }\n}`
-            },
-            main: {
-                title: "lib/main.dart (Rulare)",
-                code: `import 'package:flutter/material.dart';\nimport 'package:firebase_core/firebase_core.dart';\nimport 'package:provider/provider.dart';\nimport 'viewmodels/auth_viewmodel.dart';\nimport 'viewmodels/alert_viewmodel.dart';\n\nvoid main() async {\n  WidgetsFlutterBinding.ensureInitialized();\n  await Firebase.initializeApp();\n  runApp(const MyApp());\n}\n\nclass MyApp extends StatelessWidget {\n  const MyApp({super.key});\n  @override\n  Widget build(BuildContext context) {\n    return MultiProvider(\n      providers: [\n        ChangeNotifierProvider(create: (_) => AuthViewModel()),\n        ChangeNotifierProvider(create: (_) => AlertViewModel()),\n      ],\n      child: MaterialApp(theme: ThemeData.light(), home: Container()),\n    );\n  }\n}`
+                code: `import 'package:flutter/material.dart';\nimport 'package:google_fonts/google_fonts.dart';\nimport '../constants/app_colors.dart';\n\nclass AppTheme {\n  static ThemeData get lightTheme {\n    return ThemeData(\n      useMaterial3: true,\n      colorScheme: const ColorScheme.light(\n        primary: AppColors.primaryBlue,\n        background: AppColors.backgroundWhite\n      )\n    );\n  }\n}`
             }
         };
 
+        // 2. Funcția pentru schimbarea fișierelor din meniu
         function showFile(fileKey) {
-            const data = fileData[fileKey] || { title: "Nespecificat", code: "// Cod nesalvat în cache" };
-            document.getElementById('display-title').innerText = data.title;
-            document.getElementById('code-block').innerText = data.code;
-            
-            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
-            event.target.classList.add('active');
+            const file = fileData[fileKey];
+            if (file) {
+                // Actualizează titlul și codul afișat
+                document.getElementById('display-title').innerText = file.title;
+                document.getElementById('code-block').innerText = file.code;
+                
+                // Actualizează clasa vizuală de "activ" în meniu
+                document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+                event.currentTarget.classList.add('active');
+            } else {
+                document.getElementById('display-title').innerText = "Fișier lipsă";
+                document.getElementById('code-block').innerText = "// Codul pentru acest fișier nu a fost adăugat în baza de date locală.";
+            }
         }
 
+        // 3. Funcția pentru copierea codului în clipboard
         function copyCode() {
             const codeText = document.getElementById('code-block').innerText;
             navigator.clipboard.writeText(codeText).then(() => {
-                const btn = document.querySelector('.copy-btn');
-                btn.innerText = "Copiat! ✓";
-                btn.style.backgroundColor = "#36B37E";
-                setTimeout(() => {
-                    btn.innerText = "Copiază Codul";
-                    btn.style.backgroundColor = "var(--primary)";
-                }, 2000);
+                alert("Codul a fost copiat în clipboard!");
+            }).catch(err => {
+                console.error("Eroare la copiere: ", err);
             });
         }
 
-        // Inițializare cu primul fișier
-        window.onload = () => { showFile('pubspec'); };
+        // 4. Inițializare: încarcă automat primul fișier la pornire
+        window.onload = function() {
+            showFile('pubspec');
+        };
     </script>
 </body>
 </html>
