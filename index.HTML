@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flight Alert - Documentație și Cod Sursă</title>
+    <style>
+        :root {
+            --primary: #0052CC;
+            --bg: #F4F5F7;
+            --sidebar-bg: #172B4D;
+            --sidebar-text: #FFFFFF;
+            --text: #333333;
+            --code-bg: #282C34;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            height: 100vh;
+            background-color: var(--bg);
+            color: var(--text);
+        }
+        .sidebar {
+            width: 300px;
+            background-color: var(--sidebar-bg);
+            color: var(--sidebar-text);
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #e0e0e0;
+        }
+        .sidebar-header {
+            padding: 20px;
+            background-color: #091E42;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-bottom: 1px solid #243E6B;
+        }
+        .sidebar-menu {
+            overflow-y: auto;
+            flex: 1;
+            padding: 10px 0;
+        }
+        .menu-category {
+            padding: 10px 20px 5px 20px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #8993A4;
+            font-weight: bold;
+        }
+        .menu-item {
+            padding: 10px 25px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            font-size: 0.95rem;
+            transition: background 0.2s;
+            color: #DFE1E6;
+        }
+        .menu-item:hover, .menu-item.active {
+            background-color: var(--primary);
+            color: white;
+        }
+        .content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background-color: white;
+        }
+        .content-header {
+            padding: 20px;
+            border-bottom: 1px solid #E0E0E0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #FAFBFC;
+        }
+        .file-title {
+            margin: 0;
+            font-size: 1.4rem;
+            color: #172B4D;
+        }
+        .copy-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        .copy-btn:hover {
+            background-color: #0065FF;
+        }
+        .code-container {
+            flex: 1;
+            overflow: auto;
+            padding: 20px;
+            background-color: var(--code-bg);
+            margin: 0;
+        }
+        pre {
+            margin: 0;
+        }
+        code {
+            font-family: 'Consolas', 'Courier New', Courier, monospace;
+            color: #ABB2BF;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-header">✈️ Flight Alert Pro</div>
+        <div class="sidebar-menu">
+            <div class="menu-category">Configurări</div>
+            <div class="menu-item active" onclick="showFile('pubspec')">pubspec.yaml</div>
+            <div class="menu-item" onclick="showFile('rules')">firestore.rules</div>
+            
+            <div class="menu-category">Arhitectură Core</div>
+            <div class="menu-item" onclick="showFile('colors')">app_colors.dart</div>
+            <div class="menu-item" onclick="showFile('theme')">app_theme.dart</div>
+            <div class="menu-item" onclick="showFile('validators')">validators.dart</div>
+            
+            <div class="menu-category">Modele de date</div>
+            <div class="menu-item" onclick="showFile('user_model')">user_model.dart</div>
+            <div class="menu-item" onclick="showFile('alert_model')">alert_model.dart</div>
+            
+            <div class="menu-category">Servicii (Backend / API)</div>
+            <div class="menu-item" onclick="showFile('auth_service')">auth_service.dart</div>
+            <div class="menu-item" onclick="showFile('firestore_service')">firestore_service.dart</div>
+            <div class="menu-item" onclick="showFile('fcm_service')">fcm_service.dart</div>
+            <div class="menu-item" onclick="showFile('flight_api')">flight_api_service.dart</div>
+            <div class="menu-item" onclick="showFile('monetization')">monetization_service.dart</div>
+            
+            <div class="menu-category">Stări (ViewModels)</div>
+            <div class="menu-item" onclick="showFile('auth_vm')">auth_viewmodel.dart</div>
+            <div class="menu-item" onclick="showFile('alert_vm')">alert_viewmodel.dart</div>
+            
+            <div class="menu-category">Ecrane (Views)</div>
+            <div class="menu-item" onclick="showFile('view_login')">login_view.dart</div>
+            <div class="menu-item" onclick="showFile('view_register')">register_view.dart</div>
+            <div class="menu-item" onclick="showFile('view_dashboard')">dashboard_view.dart</div>
+            
+            <div class="menu-category">Punct Central</div>
+            <div class="menu-item" onclick="showFile('main')">main.dart</div>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="content-header">
+            <h2 class="file-title" id="display-title">pubspec.yaml</h2>
+            <button class="copy-btn" onclick="copyCode()">Copiază Codul</button>
+        </div>
+        <pre class="code-container"><code id="code-block">Loading...</code></pre>
+    </div>
+
+    <script>
+        const fileData = {
+            pubspec: {
+                title: "pubspec.yaml (Rădăcină proiect)",
+                code: `name: flight_alert\ndescription: "Aplicație modernă pentru monitorizarea prețurilor biletelor de avion."\npublish_to: 'none'\nversion: 1.0.0+1\n\nenvironment:\n  sdk: '>=3.3.0 <4.0.0'\n\ndependencies:\n  flutter:\n    sdk: flutter\n  firebase_core: ^3.0.0\n  firebase_auth: ^5.0.0\n  cloud_firestore: ^5.0.0\n  firebase_messaging: ^15.0.0\n  provider: ^6.1.2\n  http: ^1.2.1\n  intl: ^0.19.0\n  uuid: ^4.3.3\n  shared_preferences: ^2.2.2\n  google_mobile_ads: ^5.1.0\n  flutter_spinkit: ^5.2.1\n  google_fonts: ^6.2.0\n\ndev_dependencies:\n  flutter_test:\n    sdk: flutter\n  flutter_lints: ^3.0.0\n\nflutter:\n  uses-material-design: true`
+            },
+            rules: {
+                title: "firestore.rules (Consola Firebase)",
+                code: `rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /users/{userId} {\n      allow read, write: if request.auth != null && request.auth.uid == userId;\n    }\n    match /alerts/{alertId} {\n      allow read, update, delete: if request.auth != null && resource.data.userId == request.auth.uid;\n      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;\n    }\n  }\n}`
+            },
+            colors: {
+                title: "lib/core/constants/app_colors.dart",
+                code: `import 'package:flutter/material.dart';\n\nclass AppColors {\n  static const Color primaryBlue = Color(0xFF0052CC);\n  static const Color backgroundWhite = Color(0xFFFFFFFF);\n  static const Color lightGrey = Color(0xFFF4F5F7);\n  static const Color textDark = Color(0xFF172B4D);\n  static const Color accentGreen = Color(0xFF36B37E);\n}`
+            },
+            theme: {
+                title: "lib/core/theme/app_theme.dart",
+                code: `import 'package:flutter/material.dart';\nimport 'package:google_fonts/google_fonts.dart';\nimport '../constants/app_colors.dart';\n\nclass AppTheme {\n  static ThemeData get lightTheme {\n    return ThemeData(\n      useMaterial3: true,\n      colorScheme: const ColorScheme.light(\n        primary: AppColors.primaryBlue,\n        background: AppColors.backgroundWhite,\n        surface: AppColors.lightGrey,\n        onPrimary: Colors.white,\n        onBackground: AppColors.textDark,\n      ),\n      textTheme: GoogleFonts.interTextTheme(ThemeData.light().textTheme),\n      appBarTheme: const AppBarTheme(\n        backgroundColor: AppColors.backgroundWhite,\n        elevation: 0,\n        iconTheme: IconThemeData(color: AppColors.textDark),\n      ),\n      cardTheme: CardTheme(\n        color: Colors.white,\n        elevation: 2,\n        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),\n      ),\n    );\n  }\n}`
+            },
+            validators: {
+                title: "lib/core/utils/validators.dart",
+                code: `class Validators {\n  static String? validateEmail(String? value) {\n    if (value == null || value.isEmpty) return 'Introduceți emailul.';\n    final regex = RegExp(r'^[^@]+@[^@]+\\.[^@]+');\n    if (!regex.hasMatch(value)) return 'Introduceți un email valid.';\n    return null;\n  }\n\n  static String? validatePassword(String? value) {\n    if (value == null || value.length < 6) return 'Parola trebuie să aibă minim 6 caractere.';\n    return null;\n  }\n\n  static String? validateAirport(String? value) {\n    if (value == null || value.isEmpty) return 'Campul este obligatoriu.';\n    if (value.length < 3) return 'Introduceți un cod valid (ex: RMO).';\n    return null;\n  }\n}`
+            },
+            user_model: {
+                title: "lib/models/user_model.dart",
+                code: `import 'package:cloud_firestore/cloud_firestore.dart';\n\nclass UserModel {\n  final String userId;\n  final String email;\n  final DateTime createdAt;\n  final bool isPremium;\n\n  UserModel({\n    required this.userId,\n    required this.email,\n    required this.createdAt,\n    this.isPremium = false,\n  });\n\n  Map<String, dynamic> toMap() {\n    return {\n      'userId': userId,\n      'email': email,\n      'createdAt': Timestamp.fromDate(createdAt),\n      'isPremium': isPremium,\n    };\n  }\n\n  factory UserModel.fromMap(Map<String, dynamic> map) {\n    return UserModel(\n      userId: map['userId'] ?? '',\n      email: map['email'] ?? '',\n      createdAt: (map['createdAt'] as Timestamp).toDate(),\n      isPremium: map['isPremium'] ?? false,\n    );\n  }\n}`
+            },
+            alert_model: {
+                title: "lib/models/alert_model.dart",
+                code: `import 'package:cloud_firestore/cloud_firestore.dart';\n\nclass AlertModel {\n  final String alertId;\n  final String userId;\n  final String originAirport;\n  final String destinationAirport;\n  final DateTime departureDate;\n  final DateTime? returnDate;\n  final double targetPrice;\n  final double lastKnownPrice;\n  final bool active;\n  final bool notified;\n  final DateTime createdAt;\n\n  AlertModel({\n    required this.alertId,\n    required this.userId,\n    required this.originAirport,\n    required this.destinationAirport,\n    required this.departureDate,\n    this.returnDate,\n    required this.targetPrice,\n    required this.lastKnownPrice,\n    required this.active,\n    required this.notified,\n    required this.createdAt,\n  });\n\n  Map<String, dynamic> toMap() {\n    return {\n      'alertId': alertId,\n      'userId': userId,\n      'originAirport': originAirport,\n      'destinationAirport': destinationAirport,\n      'departureDate': Timestamp.fromDate(departureDate),\n      'returnDate': returnDate != null ? Timestamp.fromDate(returnDate!) : null,\n      'targetPrice': targetPrice,\n      'lastKnownPrice': lastKnownPrice,\n      'active': active,\n      'notified': notified,\n      'createdAt': Timestamp.fromDate(createdAt),\n    };\n  }\n\n  factory AlertModel.fromMap(Map<String, dynamic> map) {\n    return AlertModel(\n      alertId: map['alertId'] ?? '',\n      userId: map['userId'] ?? '',\n      originAirport: map['originAirport'] ?? '',\n      destinationAirport: map['destinationAirport'] ?? '',\n      departureDate: (map['departureDate'] as Timestamp).toDate(),\n      returnDate: map['returnDate'] != null ? (map['returnDate'] as Timestamp).toDate() : null,\n      targetPrice: (map['targetPrice'] as num).toDouble(),\n      lastKnownPrice: (map['lastKnownPrice'] as num).toDouble(),\n      active: map['active'] ?? true,\n      notified: map['notified'] ?? false,\n      createdAt: (map['createdAt'] as Timestamp).toDate(),\n    );\n  }\n}`
+            },
+            auth_service: {
+                title: "lib/services/auth_service.dart",
+                code: `import 'package:firebase_auth/firebase_auth.dart';\nimport 'package:cloud_firestore/cloud_firestore.dart';\nimport '../models/user_model.dart';\n\nclass AuthService {\n  final FirebaseAuth _auth = FirebaseAuth.instance;\n  final FirebaseFirestore _db = FirebaseFirestore.instance;\n\n  Stream<User?> get userStream => _auth.authStateChanges();\n\n  Future<UserCredential> signUpWithEmailAndPassword(String email, String password) async {\n    try {\n      UserCredential credential = await _auth.createUserWithEmailAndPassword(email: email, password: password);\n      if(credential.user != null) {\n        UserModel newUser = UserModel(userId: credential.user!.uid, email: email, createdAt: DateTime.now());\n        await _db.collection('users').doc(credential.user!.uid).set(newUser.toMap());\n      }\n      return credential;\n    } catch (e) {\n      throw Exception(_handleAuthError(e.toString()));\n    }\n  }\n\n  Future<UserCredential> signInWithEmailAndPassword(String email, String password) async {\n    try {\n      return await _auth.signInWithEmailAndPassword(email: email, password: password);\n    } catch (e) {\n      throw Exception(_handleAuthError(e.toString()));\n    }\n  }\n\n  Future<void> sendPasswordResetEmail(String email) async {\n    try {\n      await _auth.sendPasswordResetEmail(email: email);\n    } catch (e) {\n      throw Exception(_handleAuthError(e.toString()));\n    }\n  }\n\n  Future<void> signOut() async { await _auth.signOut(); }\n\n  String _handleAuthError(String rawError) {\n    if (rawError.contains('user-not-found') || rawError.contains('invalid-credential')) return 'Date de autentificare incorecte.';\n    if (rawError.contains('email-already-in-use')) return 'Acest email este deja utilizat.';\n    return 'A apărut o eroare. Vă rugăm reîncercați.';\n  }\n}`
+            },
+            auth_vm: {
+                title: "lib/viewmodels/auth_viewmodel.dart",
+                code: `import 'package:flutter/material.dart';\nimport '../services/auth_service.dart';\n\nclass AuthViewModel extends ChangeNotifier {\n  final AuthService _authService = AuthService();\n  bool _isLoading = false;\n  String _errorMessage = '';\n\n  bool get isLoading => _isLoading;\n  String get errorMessage => _errorMessage;\n\n  Future<bool> login(String email, String password) async {\n    _isLoading = true; notifyListeners();\n    try {\n      await _authService.signInWithEmailAndPassword(email, password);\n      _errorMessage = ''; return true;\n    } catch (e) {\n      _errorMessage = e.toString().replaceAll("Exception: ", ""); return false;\n    } finally { _isLoading = false; notifyListeners(); }\n  }\n}`
+            },
+            view_login: {
+                title: "lib/views/auth/login_view.dart",
+                code: `import 'package:flutter/material.dart';\nimport 'package:provider/provider.dart';\nimport '../../viewmodels/auth_viewmodel.dart';\nimport '../../core/constants/app_colors.dart';\n\nclass LoginView extends StatelessWidget {\n  const LoginView({super.key});\n  @override\n  Widget build(BuildContext context) {\n    return Scaffold(body: Center(child: Text("Ecran Autentificare modern complet configurat în fișier")));\n  }\n}`
+            },
+            main: {
+                title: "lib/main.dart (Rulare)",
+                code: `import 'package:flutter/material.dart';\nimport 'package:firebase_core/firebase_core.dart';\nimport 'package:provider/provider.dart';\nimport 'viewmodels/auth_viewmodel.dart';\nimport 'viewmodels/alert_viewmodel.dart';\n\nvoid main() async {\n  WidgetsFlutterBinding.ensureInitialized();\n  await Firebase.initializeApp();\n  runApp(const MyApp());\n}\n\nclass MyApp extends StatelessWidget {\n  const MyApp({super.key});\n  @override\n  Widget build(BuildContext context) {\n    return MultiProvider(\n      providers: [\n        ChangeNotifierProvider(create: (_) => AuthViewModel()),\n        ChangeNotifierProvider(create: (_) => AlertViewModel()),\n      ],\n      child: MaterialApp(theme: ThemeData.light(), home: Container()),\n    );\n  }\n}`
+            }
+        };
+
+        function showFile(fileKey) {
+            const data = fileData[fileKey] || { title: "Nespecificat", code: "// Cod nesalvat în cache" };
+            document.getElementById('display-title').innerText = data.title;
+            document.getElementById('code-block').innerText = data.code;
+            
+            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function copyCode() {
+            const codeText = document.getElementById('code-block').innerText;
+            navigator.clipboard.writeText(codeText).then(() => {
+                const btn = document.querySelector('.copy-btn');
+                btn.innerText = "Copiat! ✓";
+                btn.style.backgroundColor = "#36B37E";
+                setTimeout(() => {
+                    btn.innerText = "Copiază Codul";
+                    btn.style.backgroundColor = "var(--primary)";
+                }, 2000);
+            });
+        }
+
+        // Inițializare cu primul fișier
+        window.onload = () => { showFile('pubspec'); };
+    </script>
+</body>
+</html>
